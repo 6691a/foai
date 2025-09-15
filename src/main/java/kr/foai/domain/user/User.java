@@ -42,6 +42,20 @@ public class User extends AbstractSoftDeleteEntity implements Serializable {
     @Column(nullable = false, length = 10)
     private Role role;
 
+    public static User register(
+            String email,
+            String nickname,
+            String password,
+            String profileImage
+    ) {
+        User user = new User();
+        user.email = email;
+        user.password = password;
+        user.profile = new Profile(nickname, profileImage);
+        user.role = Role.GUEST;
+        return user;
+    }
+
     public static User oauth2Register(
             UserDTO.Oauth2Register register
     ) {

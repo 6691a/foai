@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: scenery
+    timezone: Asia/Seoul
+    storage:
+      upload-dir: ./media
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        ddl-auto: validate
+        jdbc:
+          time_zone: UTC
+
+  auth:
+    session:
+      header-key: "X-Auth-Token"
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - profile
+              - email
+            redirect-uri: "{baseUrl}/login/oauth2/code/google"
+            client-name: Google
+        provider:
+          google:
+            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+            token-uri: https://www.googleapis.com/oauth2/v4/token
+            user-info-uri: https://www.googleapis.com/oauth2/v3/userinfo
+            user-name-attribute: sub
+
+  session:
+    store-type: redis
+    redis:
+      namespace: spring:session
+      flush-mode: on_save
+    timeout: 1800
+    cookie:
+      name: JSESSIONID
+      http-only: true
+      secure: true  # HTTPS가 아닌 환경에서는 false
+      same-site: lax
+      max-age: 30m
+
+    servlet:
+      multipart:
+        max-file-size: 10MB
+        max-request-size: 10MB
+
+
+
+logging:
+  level:
+    org.hibernate.SQL: info
+
