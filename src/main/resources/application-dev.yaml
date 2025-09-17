@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:25432/scenery
-    username: scenery
-    password: scenery
+    url: jdbc:postgresql://localhost:25432/foai
+    username: foai
+    password: foai
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -36,12 +36,11 @@ spring:
       secure: false  # HTTPS가 아닌 환경에서는 false
 
 logging:
-  level:
+  #  level:
   #    org.springframework.security: DEBUG
   #    org.springframework.security.oauth2: DEBUG
   #    org.springframework.security.web: DEBUG
   #    org.springframework.web: DEBUG
   #    org.springframework.session: DEBUG
-  #    kr.scenery.scenery: DEBUG
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"

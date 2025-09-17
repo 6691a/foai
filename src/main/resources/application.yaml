@@ -1,9 +1,9 @@
 spring:
   application:
-    name: scenery
+    name: foai
     timezone: Asia/Seoul
     storage:
-      upload-dir: ./media
+      upload-dir: media
 
   jpa:
     open-in-view: false

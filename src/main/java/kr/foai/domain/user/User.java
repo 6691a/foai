@@ -9,7 +9,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.NaturalId;
 
-import java.io.Serializable;
 import java.time.OffsetDateTime;
 
 import static jakarta.persistence.EnumType.STRING;
@@ -25,7 +24,7 @@ import static jakarta.persistence.EnumType.STRING;
                 @Index(name = "idx_deleted_at", columnList = "deletedAt"),
         }
 )
-public class User extends AbstractSoftDeleteEntity implements Serializable {
+public class User extends AbstractSoftDeleteEntity {
     @NaturalId
     @Column(unique = true, nullable = false)
     private String email;

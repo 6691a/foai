@@ -1,32 +1,40 @@
 package kr.foai.response;
 
 import com.google.common.collect.Lists;
+import jakarta.servlet.http.HttpServletRequest;
 import kr.foai.dto.common.ErrorResponse;
 import kr.foai.exception.base.BaseException;
 import kr.foai.exception.storage.StorageFileNotFoundException;
 import kr.foai.util.BaseHttpRequestInterceptor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.catalina.connector.ClientAbortException;
 import org.slf4j.MDC;
+import org.springframework.core.MethodParameter;
 import org.springframework.core.NestedExceptionUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.HandlerExecutionChain;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 @Slf4j
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
-
     private static final List<ErrorCode> SPECIFIC_ALERT_TARGET_ERROR_CODE_LIST = Lists.newArrayList();
+    private final RequestMappingHandlerMapping requestMappingHandlerMapping;
+
 
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ErrorResponse> handleRuntimeException(RuntimeException e) {
@@ -104,5 +112,52 @@ public class GlobalExceptionHandler {
         } else {
             return BaseResponse.fail(ErrorCode.INVALID_REQUEST.getErrorMsg(), ErrorCode.INVALID_REQUEST.name());
         }
+    }
+
+    @ResponseBody
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    @ExceptionHandler(value = {HttpMessageNotReadableException.class})
+    public BaseResponse<?> httpMessageNotReadableException(HttpMessageNotReadableException e, HttpServletRequest request) {
+        String eventId = MDC.get(BaseHttpRequestInterceptor.HEADER_REQUEST_UUID_KEY);
+        log.warn("[HttpMessageNotReadableException] eventId = {}, errorMsg = {}", eventId, NestedExceptionUtils.getMostSpecificCause(e).getMessage());
+
+        String requiredFields = extractRequiredFields(request);
+        String message = String.format("Request body is missing or invalid.%s Required fields: %s",
+                System.lineSeparator(), requiredFields);
+
+        return BaseResponse.fail(message, ErrorCode.INVALID_REQUEST.name());
+    }
+
+    private String extractRequiredFields(HttpServletRequest request) {
+        try {
+            HandlerExecutionChain handlerChain = requestMappingHandlerMapping.getHandler(request);
+            if (handlerChain != null && handlerChain.getHandler() instanceof HandlerMethod handlerMethod) {
+
+                for (MethodParameter parameter : handlerMethod.getMethodParameters()) {
+                    if (parameter.hasParameterAnnotation(RequestBody.class)) {
+                        Class<?> parameterType = parameter.getParameterType();
+                        return extractFieldsFromClass(parameterType);
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            log.warn("Failed to extract required fields", ex);
+        }
+        return "Check API documentation for required fields";
+    }
+
+    private String extractFieldsFromClass(Class<?> clazz) {
+        // Record 클래스의 경우
+        if (clazz.isRecord()) {
+            return Arrays.stream(clazz.getRecordComponents())
+                    .map(rc -> rc.getName() + " (" + rc.getType().getSimpleName() + ")")
+                    .collect(Collectors.joining(", "));
+        }
+
+        // 일반 클래스의 경우 필드 추출
+        return Arrays.stream(clazz.getDeclaredFields())
+                .filter(field -> !java.lang.reflect.Modifier.isStatic(field.getModifiers()))
+                .map(field -> field.getName() + " (" + field.getType().getSimpleName() + ")")
+                .collect(Collectors.joining(", "));
     }
 }

@@ -38,11 +38,16 @@ public class Oauth2UserService extends DefaultOAuth2UserService {
         var oauth2UserInfo = Oauth2DTO.Oauth2UserInfo.of(registrationId, attributes);
 
         var user = getOrCreateUser(oauth2UserInfo);
-        return new Oauth2DTO.Oauth2UserPrincipal(user, attributes);
+        return new Oauth2DTO.Oauth2UserPrincipal(
+                user.getId(),
+                user.getEmail(),
+                user.getRole(),
+                oAuth2User.getAttributes()
+        );
     }
 
     public User getOrCreateUser(Oauth2DTO.Oauth2UserInfo oauth2UserInfo) {
-        return userRepository.findByEmail(oauth2UserInfo.email())
+        return userRepository.findByEmailAndDeletedAtIsNull(oauth2UserInfo.email())
                 .orElseGet(() -> {
                     var oauth2Register = UserDTO.Oauth2Register.of(oauth2UserInfo);
                     User newUser = User.oauth2Register(oauth2Register);

@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+import static java.util.Objects.requireNonNull;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -54,5 +56,12 @@ public class UserService {
         HttpSession session = httpServletRequest.getSession(true);
         session.setAttribute("SPRING_SECURITY_CONTEXT", SecurityContextHolder.getContext());
         return session;
+    }
+
+    public User findById(Long id) {
+        requireNonNull(id);
+        return userRepository.findById(id).orElseThrow(
+                () -> new UsernameNotFoundException("User not found")
+        );
     }
 }

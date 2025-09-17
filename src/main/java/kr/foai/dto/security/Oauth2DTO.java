@@ -1,7 +1,7 @@
 package kr.foai.dto.security;
 
 import kr.foai.domain.oauth2.Oauth2Provider;
-import kr.foai.domain.user.User;
+import kr.foai.domain.user.Role;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
@@ -47,7 +47,9 @@ public class Oauth2DTO {
     }
 
     public record Oauth2UserPrincipal(
-            User user,
+            Long userId,  // User 객체 대신 ID만 저장
+            String email, // 빠른 접근을 위한 email
+            Role role,  // 권한 체크를 위한 role
             Map<String, Object> attributes
     ) implements OAuth2User, Serializable {
         @Override
@@ -57,12 +59,12 @@ public class Oauth2DTO {
 
         @Override
         public Collection<? extends GrantedAuthority> getAuthorities() {
-            return singleton(new SimpleGrantedAuthority(user.getRole().name()));
+            return singleton(new SimpleGrantedAuthority(role.name()));
         }
 
         @Override
         public String getName() {
-            return user().getEmail();
+            return email;
         }
     }
 }

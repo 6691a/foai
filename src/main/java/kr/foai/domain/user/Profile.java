@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import org.hibernate.annotations.NaturalId;
 
-import java.io.Serializable;
 
 @Embeddable
 public record Profile(
@@ -13,5 +12,5 @@ public record Profile(
         String nickname,
 
         String profileImage
-) implements Serializable {
+) {
 }

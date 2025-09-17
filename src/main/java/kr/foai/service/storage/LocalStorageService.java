@@ -34,29 +34,38 @@ public class LocalStorageService implements StorageService {
     }
 
     @Override
-    public String store(MultipartFile file) {
+    public String store(String path, MultipartFile file) {
         requireNonNull(file);
+
         if (file.isEmpty()) {
             throw new StorageException("Failed to store empty file.");
         }
         String originalFilename = requireNonNull(file.getOriginalFilename());
         String storedFilename = UUID.randomUUID() + "_" + originalFilename;
 
-        Path destinationFile = this.uploadPath.resolve(
-                Paths.get(storedFilename)
-        ).normalize().toAbsolutePath();
+        Path relativePath = Paths.get(path).resolve(storedFilename);
+        Path destinationFile = this.uploadPath.resolve(relativePath).normalize();
 
-        if (!destinationFile.getParent().equals(this.uploadPath.toAbsolutePath())) {
+        log.debug("Upload path: {}", this.uploadPath);
+        log.debug("Destination file: {}", destinationFile);
+        log.debug("Starts with check: {}", destinationFile.startsWith(this.uploadPath));
+
+
+        if (!destinationFile.startsWith(this.uploadPath)) {
             throw new StorageException(
                     "Cannot store file outside current directory.");
         }
 
-        try (InputStream inputStream = file.getInputStream()) {
-            Files.copy(inputStream, destinationFile);
+        try {
+            Files.createDirectories(destinationFile.getParent());
+
+            try (InputStream inputStream = file.getInputStream()) {
+                Files.copy(inputStream, destinationFile);
+            }
         } catch (IOException e) {
             throw new StorageException("Failed to store file.", e);
         }
-        return storedFilename;
+        return destinationFile.toString();
     }
 
     @Override

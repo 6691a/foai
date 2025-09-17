@@ -1,7 +1,7 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:25432/scenery
-    username: scenery
-    password: scenery
+    url: jdbc:postgresql://localhost:25432/foai
+    username: foai
+    password: foai
     driver-class-name: org.postgresql.Driver
 

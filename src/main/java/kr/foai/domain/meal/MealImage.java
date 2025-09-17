@@ -1,5 +1,6 @@
 package kr.foai.domain.meal;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import kr.foai.domain.AbstractSoftDeleteEntity;
 import lombok.AccessLevel;
@@ -18,6 +19,7 @@ public class MealImage extends AbstractSoftDeleteEntity {
     )
     @JoinColumn(name = "meal_id")
     @Setter(AccessLevel.PROTECTED)
+    @JsonBackReference
     private Meal meal;
 
     @Column(nullable = false)
